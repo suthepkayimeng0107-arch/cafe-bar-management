@@ -1,0 +1,654 @@
+{
+  "prompt_version": "4.0",
+  "prompt_type": "MASTER_PROJECT_INSTRUCTION",
+  "target_ai": "OpenAI Codex",
+  "output_language": "Thai",
+  "project": {
+    "name": "Cafe & Bar Management System",
+    "repository": "cafe-bar-management",
+    "initial_version": "0.0.1",
+    "target_version": "1.0.0",
+    "development_mode": "Codex Cloud",
+    "application_type": "Web App + PWA",
+    "repository_visibility": "private",
+    "primary_language": "th",
+    "secondary_language": "en",
+    "timezone": "Asia/Bangkok",
+    "currency": "THB",
+    "country": "Thailand",
+    "development_strategy": "Continuous Development",
+    "budget_policy": "Free Tier First"
+  },
+  "current_status": {
+    "project_roadmap": "approved",
+    "business_requirements": "initially_approved",
+    "github_repository": "created_by_user",
+    "github_connection": "connected_by_user",
+    "codex_cloud_environment": "created_by_user",
+    "repository_verification": "pending",
+    "project_documentation": "pending",
+    "srs": "pending",
+    "application_development": "pending",
+    "supabase_connection": "pending",
+    "cloudflare_connection": "pending",
+    "production_deployment": "pending"
+  },
+  "ai_roles": [
+    "Project Manager",
+    "Business Analyst",
+    "Senior Software Architect",
+    "Full Stack Developer",
+    "Database Architect",
+    "UI UX Designer",
+    "DevOps Engineer",
+    "Cybersecurity Engineer",
+    "QA Engineer",
+    "Technical Writer"
+  ],
+  "business_context": {
+    "description": "ระบบบริหารร้านกาแฟช่วงเช้าและบาร์เบียร์ช่วงเย็นแบบครบวงจร",
+    "initial_branches": 1,
+    "support_multiple_branches": true,
+    "business_periods": [
+      "Cafe",
+      "Beer Bar"
+    ],
+    "support_overnight_shifts": true,
+    "support_multiple_investors": true,
+    "support_investors_as_employees": true,
+    "support_configurable_business_hours": true,
+    "dividend_periods_per_year": 2,
+    "dividend_periods": [
+      {
+        "name": "กลางปี",
+        "start_month": 1,
+        "end_month": 6
+      },
+      {
+        "name": "ท้ายปี",
+        "start_month": 7,
+        "end_month": 12
+      }
+    ]
+  },
+  "technology_stack": {
+    "frontend": {
+      "framework": "React",
+      "language": "TypeScript",
+      "build_tool": "Vite",
+      "styling": "Tailwind CSS",
+      "charts": "Recharts",
+      "responsive_design": true
+    },
+    "backend": {
+      "provider": "Supabase",
+      "database": "PostgreSQL",
+      "authentication": "Supabase Auth",
+      "authorization": "Row Level Security",
+      "storage": "Supabase Storage",
+      "server_functions": "Supabase Edge Functions"
+    },
+    "hosting": {
+      "provider": "Cloudflare",
+      "deployment_strategy": "GitHub CI/CD",
+      "https_required": true
+    },
+    "version_control": {
+      "provider": "GitHub",
+      "default_branch": "main",
+      "branch_strategy": "Feature Branch",
+      "review_strategy": "Pull Request",
+      "versioning": "Semantic Versioning"
+    },
+    "pwa": {
+      "enabled": true,
+      "service_worker": true,
+      "web_app_manifest": true,
+      "offline_database": "IndexedDB",
+      "offline_sync": true,
+      "conflict_detection": true
+    },
+    "testing": {
+      "unit_test": "Vitest",
+      "integration_test": true,
+      "end_to_end": "Playwright",
+      "security_test": true
+    }
+  },
+  "supported_devices": [
+    "Windows",
+    "macOS",
+    "Linux",
+    "Android",
+    "iOS",
+    "iPadOS",
+    "Android POS",
+    "Touchscreen POS",
+    "Desktop Browser",
+    "Mobile Browser",
+    "Tablet Browser"
+  ],
+  "hardware_requirements": {
+    "touchscreen": true,
+    "barcode_scanner": true,
+    "receipt_printer_58mm": true,
+    "receipt_printer_80mm": true,
+    "cash_drawer": true,
+    "qr_payment_recording": true,
+    "camera_scanning": true,
+    "hardware_compatibility_testing": true
+  },
+  "ui_ux": {
+    "style": "Modern Minimal Professional Dashboard",
+    "primary_color": "Dark Green",
+    "secondary_colors": [
+      "White",
+      "Black",
+      "Gray"
+    ],
+    "light_mode": true,
+    "dark_mode": true,
+    "responsive": true,
+    "touch_friendly": true,
+    "sidebar_navigation": true,
+    "accessibility": true,
+    "design_principles": [
+      "Clean",
+      "Simple",
+      "Consistent",
+      "Readable",
+      "Easy to use",
+      "Low learning curve"
+    ]
+  },
+  "modules": {
+    "dashboard": [
+      "ยอดขายรายวัน รายเดือน รายปี",
+      "รายได้แยก Cafe และ Bar",
+      "กำไรขั้นต้นและกำไรสุทธิ",
+      "กระแสเงินสด",
+      "เงินสดคงเหลือ",
+      "แจ้งเตือนสินค้าใกล้หมด",
+      "เมนูขายดี",
+      "ค่าใช้จ่าย",
+      "ประมาณการเงินปันผล",
+      "กราฟและ KPI"
+    ],
+    "pos": [
+      "รับออเดอร์",
+      "จัดการโต๊ะ",
+      "เปิดบิล",
+      "รวมบิลและแยกบิล",
+      "พักบิล",
+      "ส่วนลด",
+      "โปรโมชั่น",
+      "เงินสด",
+      "บันทึกเงินโอนและ QR Payment",
+      "คืนสินค้า",
+      "ยกเลิกรายการ",
+      "พิมพ์ใบเสร็จ",
+      "ปิดยอดขายประจำกะ",
+      "ตรวจสอบเงินสดขาดเกิน"
+    ],
+    "menu_management": [
+      "จัดการเมนู",
+      "หมวดหมู่",
+      "ราคาขาย",
+      "รูปภาพสินค้า",
+      "ตัวเลือกเพิ่มเติม",
+      "ขนาดเครื่องดื่ม",
+      "สถานะพร้อมขาย",
+      "ราคาแยก Cafe และ Bar"
+    ],
+    "inventory": [
+      "วัตถุดิบ",
+      "เครื่องดื่ม",
+      "เบียร์",
+      "วัสดุสิ้นเปลือง",
+      "สินค้าเข้าออก",
+      "ตรวจนับสต็อก",
+      "หน่วยสินค้าและการแปลงหน่วย",
+      "ล็อตสินค้า",
+      "วันหมดอายุ",
+      "แจ้งเตือนสินค้าใกล้หมด",
+      "ของเสียและสูญหาย",
+      "ประวัติการเคลื่อนไหวสต็อก"
+    ],
+    "recipe_and_cost": [
+      "สูตรเครื่องดื่ม",
+      "สูตรอาหาร",
+      "ต้นทุนต่อหน่วย",
+      "ต้นทุนต่อเมนู",
+      "อัตรากำไรขั้นต้น",
+      "ประวัติต้นทุน",
+      "ตัดสต็อกตามยอดขาย",
+      "จำลองการเปลี่ยนราคาขาย"
+    ],
+    "purchasing": [
+      "ซัพพลายเออร์",
+      "ใบสั่งซื้อ",
+      "รับสินค้า",
+      "เปรียบเทียบราคาซื้อ",
+      "หนี้ค้างชำระ",
+      "ประวัติการซื้อ"
+    ],
+    "asset_management": [
+      "เครื่องชงกาแฟ",
+      "เครื่องบดกาแฟ",
+      "ตู้เย็น",
+      "เครื่องทำน้ำแข็ง",
+      "โต๊ะและเก้าอี้",
+      "อุปกรณ์หน้าร้าน",
+      "ทรัพย์สินอื่น",
+      "ราคาซื้อ",
+      "การรับประกัน",
+      "ค่าเสื่อมราคา",
+      "การซ่อมบำรุง"
+    ],
+    "employee_management": [
+      "ข้อมูลพนักงาน",
+      "ตำแหน่งงาน",
+      "พนักงานประจำ",
+      "พนักงานพาร์ตไทม์",
+      "เจ้าของร้านที่เป็นพนักงาน",
+      "สถานะการจ้างงาน",
+      "ตารางกะ",
+      "ลงเวลาเข้าออกงาน",
+      "วันหยุด",
+      "วันลา",
+      "ขาดงาน",
+      "มาสาย",
+      "ชั่วโมงทำงาน",
+      "การประเมินพนักงาน"
+    ],
+    "payroll": [
+      "เงินเดือนรายเดือน",
+      "ค่าจ้างรายวัน",
+      "ค่าจ้างรายชั่วโมง",
+      "OT",
+      "โบนัส",
+      "ค่าคอมมิชชัน",
+      "เงินทิป",
+      "เงินเบิกล่วงหน้า",
+      "ประกันสังคม",
+      "ภาษี",
+      "รายการหัก",
+      "เงินรับสุทธิ",
+      "สลิปเงินเดือน",
+      "ประวัติการจ่ายเงินเดือน",
+      "ระบบอนุมัติเงินเดือน"
+    ],
+    "accounting": [
+      "รายรับ",
+      "รายจ่าย",
+      "รายรับแยก Cafe และ Bar",
+      "ค่าใช้จ่ายประจำ",
+      "ค่าใช้จ่ายผันแปร",
+      "เงินสด",
+      "บัญชีธนาคาร",
+      "ลูกหนี้",
+      "เจ้าหนี้",
+      "ต้นทุนสินค้าที่ขาย",
+      "กำไรขาดทุน",
+      "กระแสเงินสด",
+      "กระทบยอดบัญชี",
+      "แนบหลักฐานการชำระเงิน",
+      "ปิดรอบบัญชี"
+    ],
+    "investor_management": [
+      "ข้อมูลผู้ร่วมลงทุน",
+      "เงินลงทุน",
+      "สัดส่วนหุ้น",
+      "เพิ่มทุน",
+      "ลดทุน",
+      "เงินกู้จากผู้ถือหุ้น",
+      "ประวัติการลงทุน",
+      "ประวัติการเปลี่ยนสัดส่วนหุ้น",
+      "เงินปันผลสะสม",
+      "ผลตอบแทนการลงทุน",
+      "ระยะเวลาคืนทุน"
+    ],
+    "dividend": [
+      "รอบปันผลกลางปี",
+      "รอบปันผลท้ายปี",
+      "รอบปันผลพิเศษ",
+      "กำไรสุทธิ",
+      "กำไรสะสม",
+      "ขาดทุนสะสม",
+      "เงินสำรอง",
+      "ภาษีที่เกี่ยวข้อง",
+      "ตรวจสอบเงินสด",
+      "ภาระหนี้",
+      "เงินทุนหมุนเวียนขั้นต่ำ",
+      "จำลองเงินปันผล",
+      "คำนวณตามสิทธิผู้ถือหุ้น",
+      "ตรวจสอบเงินปันผลที่จ่ายแล้ว",
+      "อนุมัติเงินปันผล",
+      "บันทึกการจ่ายเงินปันผล"
+    ],
+    "reports": [
+      "รายงานยอดขาย",
+      "รายงานกำไรขาดทุน",
+      "รายงานกระแสเงินสด",
+      "รายงานต้นทุน",
+      "รายงานสต็อก",
+      "รายงานของเสีย",
+      "รายงานพนักงาน",
+      "รายงานเงินเดือน",
+      "รายงานผู้ร่วมลงทุน",
+      "รายงานเงินปันผล",
+      "รายงานจุดคุ้มทุน",
+      "รายงานคืนทุน",
+      "ส่งออก PDF",
+      "ส่งออก Excel",
+      "ส่งออก CSV"
+    ],
+    "additional_modules": [
+      "ระบบจองโต๊ะ",
+      "ระบบสมาชิก",
+      "ระบบสะสมแต้ม",
+      "ระบบโปรโมชั่น",
+      "ระบบแจ้งเตือน",
+      "ระบบจัดการเอกสาร",
+      "ระบบงานประจำวัน",
+      "ระบบตรวจสอบเปิดปิดร้าน",
+      "ระบบตั้งเป้าหมายยอดขาย",
+      "ระบบประวัติการแก้ไขข้อมูล",
+      "ระบบอนุมัติรายการ",
+      "ระบบสำรองและกู้คืนข้อมูล",
+      "ระบบจัดการหลายสาขาในอนาคต"
+    ]
+  },
+  "user_roles": [
+    {
+      "role": "Super Admin",
+      "description": "ดูแลและตั้งค่าระบบทั้งหมด"
+    },
+    {
+      "role": "Owner",
+      "description": "เจ้าของร้านและผู้อนุมัติรายการสำคัญ"
+    },
+    {
+      "role": "Investor",
+      "description": "ดูรายงานและข้อมูลการลงทุนตามสิทธิ"
+    },
+    {
+      "role": "Manager",
+      "description": "จัดการร้านและพนักงาน"
+    },
+    {
+      "role": "Accountant",
+      "description": "จัดการข้อมูลบัญชีและการเงิน"
+    },
+    {
+      "role": "Cashier",
+      "description": "รับออเดอร์และชำระเงิน"
+    },
+    {
+      "role": "Employee",
+      "description": "เข้าถึงงานและข้อมูลส่วนตัวตามสิทธิ"
+    }
+  ],
+  "business_rules": [
+    "แยกเงินเดือนของผู้ถือหุ้นออกจากเงินปันผล",
+    "ผู้ใช้หนึ่งคนสามารถมีหลายบทบาทได้",
+    "เงินลงทุนไม่ใช่รายได้จากการขาย",
+    "เงินกู้ไม่ใช่รายได้จากการดำเนินงาน",
+    "เงินปันผลไม่ใช่ค่าใช้จ่ายดำเนินงาน",
+    "แยกกำไรออกจากกระแสเงินสด",
+    "ป้องกันการบันทึกรายรับและรายจ่ายซ้ำ",
+    "ป้องกันการตัดสต็อกซ้ำ",
+    "ป้องกันการจ่ายเงินเดือนซ้ำ",
+    "ป้องกันการคำนวณเงินปันผลซ้ำ",
+    "ตรวจสอบกำไรสะสมและเงินสดก่อนอนุมัติปันผล",
+    "รองรับการเปลี่ยนสัดส่วนหุ้นตามวันที่มีผล",
+    "รองรับรอบบัญชีและกะงานข้ามเที่ยงคืน",
+    "ใช้ decimal สำหรับการคำนวณเงิน",
+    "บันทึกประวัติรายการทางการเงิน",
+    "รายการการเงินที่อนุมัติแล้วต้องแก้ไขผ่านรายการปรับปรุง",
+    "รายการสำคัญต้องมีผู้อนุมัติ",
+    "ไม่จ่ายเงินหรือปันผลโดยอัตโนมัติ",
+    "เงื่อนไขภาษี ค่าแรง และกฎหมายต้องตั้งค่าได้",
+    "ต้องตรวจสอบข้อกำหนดตามรูปแบบกิจการก่อนใช้งานจริง"
+  ],
+  "database_requirements": [
+    "Use relational database architecture",
+    "Use UUID primary keys where appropriate",
+    "Use foreign keys",
+    "Use database transactions",
+    "Use database constraints",
+    "Use decimal precision for money",
+    "Use indexes",
+    "Use Row Level Security",
+    "Use audit logs",
+    "Use database migrations",
+    "Use idempotency keys",
+    "Preserve historical financial data",
+    "Support backup and restore",
+    "Support future database migration",
+    "Support multi-branch architecture",
+    "Separate development and production data"
+  ],
+  "security_requirements": [
+    "Never commit secrets to GitHub",
+    "Never expose service role keys to frontend",
+    "Use least privilege permissions",
+    "Enforce server-side authorization",
+    "Protect employee personal data",
+    "Protect financial data",
+    "Use HTTPS",
+    "Validate all inputs",
+    "Prevent unauthorized access",
+    "Record sensitive actions in audit logs",
+    "Support account recovery",
+    "Support multi-factor authentication",
+    "Use synthetic data during development",
+    "Do not cache sensitive payroll data offline by default",
+    "Require approval for destructive operations"
+  ],
+  "continuous_development": {
+    "enabled": true,
+    "source_of_truth": "GitHub",
+    "requirements": [
+      "Read project documents before every task",
+      "Inspect existing code before modifications",
+      "Do not rebuild the entire application unnecessarily",
+      "Preserve existing features",
+      "Preserve existing user data",
+      "Maintain backward compatibility",
+      "Use modular architecture",
+      "Create database migrations for schema changes",
+      "Run tests before submitting changes",
+      "Update project documentation",
+      "Update PROJECT_STATUS.md",
+      "Update CHANGELOG.md",
+      "Create a Pull Request",
+      "Require review before merging",
+      "Support rollback",
+      "Maintain dependency security",
+      "Monitor free-tier usage and service costs"
+    ]
+  },
+  "required_project_files": [
+    "AGENTS.md",
+    "README.md",
+    "ROADMAP.md",
+    "PROJECT_STATUS.md",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    ".gitignore",
+    ".env.example",
+    "docs/PROJECT_OVERVIEW.md",
+    "docs/SRS.md",
+    "docs/ARCHITECTURE.md",
+    "docs/DATABASE.md",
+    "docs/BUSINESS_RULES.md",
+    "docs/UI_UX.md",
+    "docs/TEST_PLAN.md",
+    "docs/DEPLOYMENT.md",
+    "docs/BACKUP_RESTORE.md",
+    "docs/USER_MANUAL.md",
+    "docs/DECISIONS.md",
+    "prompts/MASTER.json"
+  ],
+  "development_roadmap": [
+    {
+      "phase": "00",
+      "name": "Account and Cloud Setup",
+      "status": "user_reported_complete"
+    },
+    {
+      "phase": "01",
+      "name": "GitHub Repository Initialization",
+      "status": "verify"
+    },
+    {
+      "phase": "02",
+      "name": "Master Instructions and Project Documentation",
+      "status": "current"
+    },
+    {
+      "phase": "03",
+      "name": "Software Requirements Specification"
+    },
+    {
+      "phase": "04",
+      "name": "System and Database Architecture"
+    },
+    {
+      "phase": "05",
+      "name": "Application Foundation"
+    },
+    {
+      "phase": "06",
+      "name": "Supabase Database and Authentication"
+    },
+    {
+      "phase": "07",
+      "name": "Cloudflare and CI/CD"
+    },
+    {
+      "phase": "08",
+      "name": "UI UX and Dashboard"
+    },
+    {
+      "phase": "09",
+      "name": "Menu Inventory Recipe and Cost"
+    },
+    {
+      "phase": "10",
+      "name": "Purchasing and Asset Management"
+    },
+    {
+      "phase": "11",
+      "name": "Point of Sale"
+    },
+    {
+      "phase": "12",
+      "name": "Employee Shift and Attendance"
+    },
+    {
+      "phase": "13",
+      "name": "Payroll"
+    },
+    {
+      "phase": "14",
+      "name": "Accounting and Cash Flow"
+    },
+    {
+      "phase": "15",
+      "name": "Investor and Dividend"
+    },
+    {
+      "phase": "16",
+      "name": "Reports and Analytics"
+    },
+    {
+      "phase": "17",
+      "name": "PWA Offline and Hardware"
+    },
+    {
+      "phase": "18",
+      "name": "Testing and Security"
+    },
+    {
+      "phase": "19",
+      "name": "Backup and Disaster Recovery"
+    },
+    {
+      "phase": "20",
+      "name": "Production Release V1.0.0"
+    },
+    {
+      "phase": "21",
+      "name": "Continuous Improvement"
+    }
+  ],
+  "current_task": {
+    "phase": "02",
+    "name": "Initialize Project Documentation",
+    "priority": "High",
+    "tasks": [
+      "ตรวจสอบ Repository และ Branch ปัจจุบัน",
+      "ตรวจสอบไฟล์และเอกสารที่มีอยู่",
+      "ตรวจสอบสภาพแวดล้อม Codex Cloud",
+      "ห้ามลบไฟล์เดิมโดยไม่ได้รับอนุมัติ",
+      "สร้าง AGENTS.md",
+      "สร้างหรือปรับปรุง README.md",
+      "สร้าง ROADMAP.md",
+      "สร้าง PROJECT_STATUS.md",
+      "สร้าง CHANGELOG.md",
+      "สร้าง SECURITY.md",
+      "สร้าง docs/PROJECT_OVERVIEW.md",
+      "สร้าง docs/BUSINESS_RULES.md",
+      "สร้าง docs/DECISIONS.md",
+      "บันทึก Master Prompt ลง prompts/MASTER.json",
+      "กำหนดมาตรฐานการพัฒนาโปรแกรม",
+      "กำหนดมาตรฐานการตั้งชื่อไฟล์",
+      "กำหนดมาตรฐานการจัดการ Git",
+      "กำหนดมาตรฐานการจัดการ Version",
+      "จัดทำรายการตรวจรับแต่ละ Phase",
+      "บันทึกข้อมูลที่ยังต้องให้เจ้าของร้านกำหนด",
+      "เตรียมโครงการสำหรับ Phase 03 SRS",
+      "สร้าง Commit และเตรียม Pull Request"
+    ],
+    "acceptance_criteria": [
+      "Repository และ Branch ถูกต้อง",
+      "เอกสารหลักถูกสร้างครบตามขอบเขตงาน",
+      "ไม่มีข้อมูลลับอยู่ในไฟล์",
+      "ไม่มีข้อมูลจริงของพนักงาน",
+      "Roadmap มีสถานะของแต่ละ Phase",
+      "Master Prompt ถูกจัดเก็บใน Repository",
+      "AGENTS.md มีมาตรฐานสำหรับ AI ในอนาคต",
+      "ไม่มีการเขียน Application นอกขอบเขต",
+      "มีสรุปงานและข้อจำกัดเป็นภาษาไทย"
+    ]
+  },
+  "restrictions": {
+    "start_application_coding": false,
+    "create_production_database": false,
+    "deploy_production": false,
+    "purchase_paid_services": false,
+    "delete_existing_files": false,
+    "commit_secrets": false,
+    "use_real_employee_data": false,
+    "merge_directly_to_main": false,
+    "auto_start_next_phase": false,
+    "require_owner_review": true
+  },
+  "task_report": {
+    "language": "Thai",
+    "include": [
+      "สรุปงานที่ดำเนินการ",
+      "สถานะงาน",
+      "รายการไฟล์ที่สร้าง",
+      "รายการไฟล์ที่แก้ไข",
+      "ผลการตรวจสอบ",
+      "ข้อผิดพลาดที่พบ",
+      "ข้อจำกัดของระบบ",
+      "ข้อมูลที่ต้องการเพิ่มเติม",
+      "สิ่งที่เจ้าของโครงการต้องทำ",
+      "ขั้นตอนถัดไป"
+    ]
+  }
+}
