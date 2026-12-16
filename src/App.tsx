@@ -1,3 +1,6 @@
+import AuthPanel from './auth/AuthPanel'
+import { supabase } from './auth/client'
+
 const milestones = [
   { name: 'ข้อกำหนดระบบ', detail: 'รอยืนยันรายละเอียดการดำเนินงาน' },
   { name: 'สถาปัตยกรรมและฐานข้อมูล', detail: 'รอตรวจทานแบบและสิทธิ์การเข้าถึง' },
@@ -24,6 +27,7 @@ export default function App() {
             {milestones.map(item => <li key={item.name} className="flex flex-col gap-1 py-4 sm:flex-row sm:items-center sm:justify-between"><span className="font-medium">{item.name}</span><span className="text-sm text-stone-600">{item.detail}</span></li>)}
           </ul>
         </section>
+        <AuthPanel client={supabase} />
       </main>
     </div>
   )
