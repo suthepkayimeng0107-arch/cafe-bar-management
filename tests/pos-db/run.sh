@@ -30,3 +30,4 @@ for attempt in {1..40}; do
 done
 curl -fsS http://127.0.0.1:55434/src/pos/PosDatabaseDemo.tsx | grep -q 'บันทึกบิลทดลอง'
 node tests/pos-db/smoke.mjs
+node tests/pos-db/browser.mjs
