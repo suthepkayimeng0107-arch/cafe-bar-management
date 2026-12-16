@@ -13,7 +13,7 @@ cleanup() {
 trap cleanup EXIT
 if ss -ltn | grep -Eq ':(54320|54321|54322)[[:space:]]'; then echo 'Supabase test port already in use' >&2; exit 1; fi
 "$cli" init --workdir "$workdir" --yes >"$logfile" 2>&1
-project_id=$(sed -n 's/^project_id = "\([a-z0-9_-]*\)"/\1/p' "$workdir/supabase/config.toml")
+project_id=$(sed -n 's/^project_id = "\([A-Za-z0-9_-]*\)"/\1/p' "$workdir/supabase/config.toml")
 [[ -n "$project_id" ]] || { echo 'Missing local project id' >&2; exit 1; }
 started=1
 if ! SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io "$cli" start --workdir "$workdir" --exclude realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor >"$logfile" 2>&1; then
