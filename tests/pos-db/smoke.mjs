@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+const url = 'http://127.0.0.1:55434/api/demo'
+const menu = async () => (await fetch(`${url}/menu`)).json()
+const post = async body => { const response = await fetch(`${url}/sales`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); return { status: response.status, body: await response.json() } }
+const payload = { id: randomUUID(), payment: 'cash', items: [{ id: 'coffee', quantity: 1 }] }
+assert.equal((await post(payload)).body.totalSatang, 7500)
+assert.equal((await post(payload)).body.replayed, true)
+assert.equal((await post({ ...payload, items: [{ id: 'coffee', quantity: 2 }] })).status, 409)
+const [one, two] = await Promise.all([post({ id: randomUUID(), payment: 'cash', items: [{ id: 'coffee', quantity: 2 }] }), post({ id: randomUUID(), payment: 'cash', items: [{ id: 'coffee', quantity: 2 }] })])
+assert.deepEqual([one.status, two.status].sort(), [200, 409])
+assert.equal((await menu()).items.find(item => item.id === 'coffee').stock, 0)
+const failed = await post({ id: randomUUID(), payment: 'cash', items: [{ id: 'coffee', quantity: 1 }, { id: 'tea', quantity: 1 }] })
+assert.equal(failed.status, 409)
+assert.equal((await menu()).items.find(item => item.id === 'tea').stock, 2)
+assert.equal((await post({ id: randomUUID(), payment: 'cash', items: [{ id: 'coffee', quantity: -1 }] })).status, 400)
+const retry = { id: randomUUID(), payment: 'transfer', items: [{ id: 'tea', quantity: 1 }] }
+const same = await Promise.all([post(retry), post(retry)])
+assert.deepEqual(same.map(x => x.status), [200, 200])
+assert.deepEqual(same.map(x => x.body.replayed).sort(), [false, true])
+assert.equal((await menu()).items.find(x => x.id === 'tea').stock, 1)
+console.log('POS database API: idempotency, conflict, overselling, rollback and validation passed')
