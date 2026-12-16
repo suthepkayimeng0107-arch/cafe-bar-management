@@ -6,9 +6,9 @@
 |---|---|---|---|
 | 00 | Account and Cloud Setup | ตรวจเครื่องแล้ว | บัญชีและเครื่องพร้อม; ตรวจสอบเครื่องมือและการเข้าถึง |
 | 01 | GitHub Repository Initialization | อ่านและส่ง feature branch ได้ | ยืนยัน repository, main และสิทธิ์ที่จำเป็น |
-| 02 | Master Instructions and Project Documentation | รอตรวจรับ | เอกสารครบ ตรวจความลับและเจ้าของตรวจรับ |
+| 02 | Master Instructions and Project Documentation | รวมเข้า main ผ่าน PR #3 | เอกสารครบ ตรวจความลับและเจ้าของตรวจรับ |
 | 03 | Software Requirements Specification | ร่างแล้ว รอตรวจรับ | ข้อกำหนดและคำถามสำคัญได้รับการยืนยัน |
-| 04 | System and Database Architecture | ยังไม่เริ่ม | สถาปัตยกรรม สิทธิ์ schema และ migrations ผ่าน review |
+| 04 | System and Database Architecture | ร่างแล้ว รอตรวจรับ | สถาปัตยกรรม สิทธิ์ schema และ migrations ผ่าน review |
 | 05 | Application Foundation | ยังไม่เริ่ม | โครงสร้าง build และทดสอบพื้นฐานทำงาน |
 | 06 | Supabase Database and Authentication | ยังไม่เริ่ม | auth, RLS และฐานข้อมูล dev ผ่านการทดสอบ |
 | 07 | Cloudflare and CI/CD | ยังไม่เริ่ม | CI/CD และ deployment ที่ได้รับอนุมัติผ่านตรวจสอบ |
