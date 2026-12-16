@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- เพิ่ม GitHub Actions สำหรับติดตั้ง dependencies ตรวจทดสอบและ build โดยไม่ deploy
+
 - เตรียม Supabase client และหน้าลงชื่อเข้าใช้ พร้อมทดสอบด้วย mock; ยังไม่ได้เชื่อมบริการจริง
 
 - เพิ่มโครงสร้าง React, TypeScript, Vite และ Tailwind พร้อมหน้าเริ่มต้นและการทดสอบพื้นฐาน Phase 05
