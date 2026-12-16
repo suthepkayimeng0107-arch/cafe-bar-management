@@ -31,3 +31,13 @@ jobs:
         run: npm test
       - name: Typecheck and build
         run: npm run build
+
+  inventory-transaction-prototype:
+    name: PostgreSQL transaction experiment
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+      - name: Run isolated transaction checks
+        run: ./tests/inventory-transaction/run.sh
