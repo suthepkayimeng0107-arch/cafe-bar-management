@@ -1,34 +1,38 @@
+import { useState } from 'react'
 import AuthPanel from './auth/AuthPanel'
 import { supabase } from './auth/client'
 
-const milestones = [
-  { name: 'ข้อกำหนดระบบ', detail: 'รอยืนยันรายละเอียดการดำเนินงาน' },
-  { name: 'สถาปัตยกรรมและฐานข้อมูล', detail: 'รอตรวจทานแบบและสิทธิ์การเข้าถึง' },
-  { name: 'โครงสร้างแอป', detail: 'กำลังเตรียมพื้นฐานสำหรับการพัฒนา' },
+const indicators = [
+  { title: 'ยอดขายรวม', note: 'ยอดขายจากทุกช่วงเวลา', icon: '฿' },
+  { title: 'กำไรขั้นต้น', note: 'หลังหักต้นทุนสินค้า', icon: '↗' },
+  { title: 'กระแสเงินสด', note: 'เงินเข้าและออก', icon: '↔' },
+  { title: 'สินค้าใกล้หมด', note: 'รายการที่ต้องติดตาม', icon: '◫' },
 ]
 
 export default function App() {
+  const [dark, setDark] = useState(false)
   return (
-    <div className="min-h-screen bg-stone-50 text-stone-900">
-      <header className="border-b border-emerald-900/10 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center gap-3 px-6 py-5">
-          <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-950 text-lg font-bold text-white">C</span>
-          <div><p className="font-semibold text-emerald-950">Café &amp; Bar</p><p className="text-xs text-stone-500">Management System</p></div>
-        </div>
-      </header>
-      <main className="mx-auto max-w-5xl px-6 py-14 sm:py-20">
-        <p className="text-sm font-semibold tracking-wide text-emerald-800">CAFÉ &amp; BAR MANAGEMENT</p>
-        <h1 className="mt-4 max-w-2xl text-3xl font-bold leading-tight text-emerald-950 sm:text-5xl">พื้นที่สำหรับบริหารร้านของคุณ</h1>
-        <p className="mt-5 max-w-xl text-base leading-7 text-stone-600">ระบบอยู่ระหว่างการพัฒนา เพื่อรองรับการบริหารคาเฟ่และบาร์ในที่เดียว</p>
-        <section aria-labelledby="project-status" className="mt-12 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
-          <h2 id="project-status" className="text-xl font-semibold text-emerald-950">สถานะการเตรียมระบบ</h2>
-          <p className="mt-2 text-sm leading-6 text-stone-600">กำลังจัดเตรียมระบบ ยังไม่พร้อมบันทึกข้อมูลหรือใช้งานจริง</p>
-          <ul className="mt-6 divide-y divide-stone-100">
-            {milestones.map(item => <li key={item.name} className="flex flex-col gap-1 py-4 sm:flex-row sm:items-center sm:justify-between"><span className="font-medium">{item.name}</span><span className="text-sm text-stone-600">{item.detail}</span></li>)}
-          </ul>
-        </section>
-        <AuthPanel client={supabase} />
-      </main>
+    <div className={`app-shell${dark ? ' theme-dark' : ''}`}>
+      <a href="#main" className="skip-link">ข้ามไปยังเนื้อหา</a>
+      <aside className="sidebar" aria-label="ข้อมูลระบบ">
+        <div className="brand"><span className="brand-icon" aria-hidden="true">C</span><div><strong>Café &amp; Bar</strong><small>MANAGEMENT SYSTEM</small></div></div>
+        <div className="sidebar-section"><span className="sidebar-label">พื้นที่ทำงาน</span><div className="nav-active" aria-current="page"><span aria-hidden="true">▦</span> ภาพรวม</div></div>
+        <div className="sidebar-bottom"><span className="status-dot" /> ระบบอยู่ระหว่างพัฒนา</div>
+      </aside>
+      <div className="workspace">
+        <header className="topbar"><div><span className="breadcrumb">พื้นที่ทำงาน</span><span className="breadcrumb-separator">/</span><strong>ภาพรวม</strong></div><button className="theme-button" type="button" onClick={() => setDark(!dark)} aria-pressed={dark} aria-label="โหมดมืด">{dark ? '☀' : '☾'} <span>{dark ? 'โหมดสว่าง' : 'โหมดมืด'}</span></button></header>
+        <main id="main" className="content">
+          <div className="heading-row"><div><p className="eyebrow">ภาพรวมร้าน</p><h1>ยินดีต้อนรับสู่ร้านของคุณ</h1><p className="subtitle">พื้นที่สำหรับติดตามภาพรวมของคาเฟ่และบาร์ในที่เดียว</p></div><span className="preview-badge"><span className="status-dot" /> อยู่ระหว่างพัฒนา</span></div>
+          <div className="notice"><span aria-hidden="true">ⓘ</span><p><strong>ข้อมูลยังไม่พร้อมใช้งาน</strong><br />ระบบยังไม่ได้เชื่อมต่อข้อมูลร้าน ตัวเลขจะแสดงเมื่อระบบพร้อมใช้งาน</p></div>
+          <section aria-labelledby="summary-title" className="summary"><div className="section-heading"><div><p className="eyebrow">AT A GLANCE</p><h2 id="summary-title">สรุปภาพรวม</h2></div><span className="muted">ข้อมูลร้าน</span></div>
+            <div className="metric-grid">{indicators.map(item => <article className="metric" key={item.title}><div className="metric-top"><h3>{item.title}</h3><span className="metric-icon" aria-hidden="true">{item.icon}</span></div><p className="metric-value" aria-label="ยังไม่มีข้อมูล">—</p><p className="muted">{item.note}</p></article>)}</div>
+          </section>
+          <div className="detail-grid"><section className="panel" aria-labelledby="sales-title"><div className="section-heading"><div><p className="eyebrow">SALES OVERVIEW</p><h2 id="sales-title">ภาพรวมยอดขาย</h2></div><span className="muted">คาเฟ่ &amp; บาร์</span></div><div className="empty-chart"><div className="chart-lines" aria-hidden="true"><i/><i/><i/><i/></div><div className="empty-message"><span className="empty-icon" aria-hidden="true">⌁</span><strong>ยังไม่มีข้อมูลยอดขาย</strong><p>ข้อมูลจะแสดงที่นี่เมื่อเริ่มใช้งานระบบ</p></div></div></section>
+          <section className="panel" aria-labelledby="activity-title"><div className="section-heading"><div><p className="eyebrow">KEEP TRACK</p><h2 id="activity-title">สิ่งที่ต้องติดตาม</h2></div></div><div className="empty-activity"><span className="empty-icon" aria-hidden="true">✓</span><strong>ยังไม่สามารถแสดงการแจ้งเตือน</strong><p>การแจ้งเตือนจะแสดงเมื่อเชื่อมต่อข้อมูลร้าน</p></div></section></div>
+          <p className="footer-note">กำลังจัดเตรียมระบบ ยังไม่พร้อมบันทึกข้อมูลหรือใช้งานจริง</p>
+          <AuthPanel client={supabase} />
+        </main>
+      </div>
     </div>
   )
 }
