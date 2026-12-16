@@ -37,6 +37,6 @@ docker run -d --name cafe-pos-demo --rm -p 127.0.0.1:55432:5432 -e POSTGRES_HOST
 CAFE_POS_SYNTHETIC_ONLY=yes npm run dev:pos-api
 ```
 
-รอให้ PostgreSQL พร้อมก่อนเริ่ม API หาก API เริ่มเร็วเกินไปให้ลองใหม่ จากนั้นเปิดอีก terminal และใช้ `npm run dev` ส่วน **ทดลอง POS กับฐานข้อมูล** ปรากฏเฉพาะโหมด development; ราคาและสต็อกเป็นข้อมูลสังเคราะห์ของ server และการชำระเป็นการจำลอง เมื่อเสร็จให้หยุด API และใช้ `docker stop cafe-pos-demo` กับ container ที่สร้างข้างต้นเท่านั้น
+รอให้ PostgreSQL พร้อมก่อนเริ่ม API หาก API เริ่มเร็วเกินไปให้ลองใหม่ จากนั้นเปิดอีก terminal และใช้ `npm run dev` ส่วน **ทดลอง POS กับฐานข้อมูล** และประวัติบิลทดลองปรากฏเฉพาะโหมด development; ราคาและสต็อกเป็นข้อมูลสังเคราะห์ของ server และการชำระเป็นการจำลอง เมื่อเสร็จให้หยุด API และใช้ `docker stop cafe-pos-demo` กับ container ที่สร้างข้างต้นเท่านั้น
 
 ใช้ `./tests/pos-db/run.sh` ทดสอบ API ใน container แยก สคริปต์จะไม่เริ่มหากพอร์ตทดสอบถูกใช้งาน การทดสอบนี้ไม่ตรวจ Supabase Auth/RLS, policy ของร้าน หรือบริการภายนอก และไม่รับรองความปลอดภัยสำหรับ production

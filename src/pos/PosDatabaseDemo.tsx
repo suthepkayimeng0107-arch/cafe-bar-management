@@ -5,7 +5,7 @@ type Item = { id: string; name: string; priceSatang: number; stock: number }
 type PendingSale = { id: string; payment: 'cash' | 'transfer'; items: { id: string; quantity: number }[] }
 
 /** Development-only synthetic-data API; no real payments, auth or real store data. */
-export default function PosDatabaseDemo() {
+export default function PosDatabaseDemo({ onSaleSaved }: { onSaleSaved?: () => void }) {
   const [items, setItems] = useState<Item[]>([])
   const [cart, setCart] = useState<Record<string, number>>({})
   const [payment, setPayment] = useState<'cash' | 'transfer'>('cash')
@@ -32,7 +32,7 @@ export default function PosDatabaseDemo() {
       if (response.status === 409) { setPending(null); setCart({}); setError('สต็อกไม่พอหรือข้อมูลบิลขัดแย้ง โปรดตรวจสอบและเริ่มใหม่'); try { await loadMenu() } catch { setError('บิลไม่สำเร็จ และยังโหลดสต็อกล่าสุดไม่ได้') }; return }
       if (!response.ok) throw new Error('checkout unavailable')
       const data = await response.json() as { totalSatang: number }
-      setResult(data.totalSatang); setPending(null); setCart({})
+      setResult(data.totalSatang); setPending(null); setCart({}); onSaleSaved?.()
       // A refresh failure after success must not turn a completed sale into a retry.
       try { await loadMenu() } catch { setError('บันทึกบิลแล้ว แต่ยังโหลดสต็อกล่าสุดไม่ได้') }
     } catch { setError('ติดต่อเซิร์ฟเวอร์ไม่ได้ กดลองอีกครั้งเพื่อใช้รหัสบิลเดิม') }

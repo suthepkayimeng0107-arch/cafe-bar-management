@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 const url = 'http://127.0.0.1:55434/api/demo'
 const menu = async () => (await fetch(`${url}/menu`)).json()
 const post = async body => { const response = await fetch(`${url}/sales`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); return { status: response.status, body: await response.json() } }
+assert.deepEqual((await (await fetch(`${url}/sales`)).json()).sales, [])
 const payload = { id: randomUUID(), payment: 'cash', items: [{ id: 'coffee', quantity: 1 }] }
 assert.equal((await post(payload)).body.totalSatang, 7500)
 assert.equal((await post(payload)).body.replayed, true)
@@ -19,4 +20,9 @@ const same = await Promise.all([post(retry), post(retry)])
 assert.deepEqual(same.map(x => x.status), [200, 200])
 assert.deepEqual(same.map(x => x.body.replayed).sort(), [false, true])
 assert.equal((await menu()).items.find(x => x.id === 'tea').stock, 1)
+const history = (await (await fetch(`${url}/sales`)).json()).sales
+assert.equal(history.length, 3)
+assert.equal(history.filter(sale => sale.id === retry.id).length, 1)
+assert.equal(history.find(sale => sale.id === payload.id).totalSatang, 7500)
+assert.ok(history.every(sale => Number.isFinite(Date.parse(sale.createdAt))))
 console.log('POS database API: idempotency, conflict, overselling, rollback and validation passed')

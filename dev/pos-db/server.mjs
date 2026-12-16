@@ -46,6 +46,10 @@ const server = http.createServer(async (req, res) => {
       const result = await pool.query('SELECT id,name,price_satang AS "priceSatang",stock FROM cafe_demo.demo_items ORDER BY id')
       return send(res, 200, { items: result.rows })
     }
+    if (req.method === 'GET' && req.url === '/api/demo/sales') {
+      const result = await pool.query('SELECT id, total_satang AS "totalSatang", payment, created_at AS "createdAt" FROM cafe_demo.demo_sales ORDER BY created_at DESC, id DESC LIMIT 20')
+      return send(res, 200, { sales: result.rows })
+    }
     if (req.method === 'POST' && req.url === '/api/demo/sales') {
       let raw = ''; for await (const chunk of req) { raw += chunk; if (raw.length > 8192) throw invalid('ข้อมูลมากเกินไป') }
       let body; try { body = JSON.parse(raw) } catch { throw invalid('ข้อมูล JSON ไม่ถูกต้อง') }
