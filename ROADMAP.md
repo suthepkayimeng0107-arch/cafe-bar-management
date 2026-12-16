@@ -11,7 +11,7 @@
 | 04 | System and Database Architecture | รวมเข้า main; แบบรอตรวจรับ | สถาปัตยกรรม สิทธิ์ schema และ migrations ผ่าน review |
 | 05 | Application Foundation | รวมเข้า main ผ่าน PR #5 | โครงสร้าง build และทดสอบพื้นฐานทำงาน |
 | 06 | Supabase Database and Authentication | บางส่วน; รอ Supabase development และตรวจ RLS | auth, RLS และฐานข้อมูล dev ผ่านการทดสอบ |
-| 07 | Cloudflare and CI/CD | ยังไม่เริ่ม | CI/CD และ deployment ที่ได้รับอนุมัติผ่านตรวจสอบ |
+| 07 | Cloudflare and CI/CD | เตรียม CI; ยังไม่เชื่อม Cloudflare | CI/CD และ deployment ที่ได้รับอนุมัติผ่านตรวจสอบ |
 | 08 | UI UX and Dashboard | ยังไม่เริ่ม | หน้าจอ responsive และ accessibility ผ่านตรวจรับ |
 | 09 | Menu Inventory Recipe and Cost | ยังไม่เริ่ม | เมนู สูตร สต็อกและต้นทุนผ่านการทดสอบ |
 | 10 | Purchasing and Asset Management | ยังไม่เริ่ม | จัดซื้อและทรัพย์สินผ่านการทดสอบ |

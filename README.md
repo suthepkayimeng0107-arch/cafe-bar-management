@@ -23,3 +23,7 @@ npm run dev
 ## Supabase สำหรับ development
 
 สร้างโปรเจกต์ Supabase แยกจาก production ก่อนทดสอบจริง คัดลอก `.env.example` เป็น `.env.local` แล้วใส่ URL และ publishable key ของโปรเจกต์ development ในเครื่องเท่านั้น ค่า `VITE_` ถูกส่งไปยัง browser จึงห้ามใส่ service-role key หรือ secret key ใช้บัญชีทดสอบสังเคราะห์ที่สร้างในโปรเจกต์ development และตรวจนโยบายการสมัคร/อนุญาตผู้ใช้ก่อนเปิดการเข้าถึง หน้านี้ยังไม่ได้บังคับสิทธิ์ธุรกิจหรือพิสูจน์ RLS การเข้าสู่ระบบสำเร็จไม่ได้หมายความว่าได้รับสิทธิ์เข้าถึงข้อมูล
+
+## การตรวจสอบอัตโนมัติ
+
+GitHub Actions ติดตั้ง dependencies ด้วย `npm ci` แล้วรัน `npm test` และ `npm run build` สำหรับ pull request และการเปลี่ยนแปลงบน `main` workflow นี้ไม่ deploy และไม่ต้องใช้ secrets การเชื่อม Cloudflare และการเผยแพร่ต้องดำเนินการแยกภายหลัง

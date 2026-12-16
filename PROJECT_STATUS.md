@@ -7,6 +7,7 @@
 - Phase 04: ร่างสถาปัตยกรรมและแบบจำลองข้อมูลรวมเข้า main ผ่าน PR #4 แล้ว; ข้อกำหนดยังรอทบทวน
 - Phase 05: โครงสร้าง React/Vite รวมเข้า main ผ่าน PR #5 แล้ว
 - Phase 06: เตรียม client และหน้าลงชื่อเข้าใช้ ทดสอบด้วย mock; ยังไม่มี Supabase development จึงยังไม่ตรวจ authentication จริง ฐานข้อมูล หรือ RLS
-- Phase 07–21: ยังไม่เริ่ม
+- Phase 07: เพิ่ม workflow ตรวจ test และ build; ยังไม่เชื่อม Cloudflare หรือ deploy และรอผล CI บน GitHub
+- Phase 08–21: ยังไม่เริ่ม
 
 มีหน้าเริ่มต้นและการทดสอบพื้นฐาน ยังไม่มีระบบธุรกิจ ฐานข้อมูล Supabase หรือการ deploy Cloudflare รายการคำถามสำหรับเจ้าของอยู่ใน [DECISIONS](docs/DECISIONS.md) เอกสารเก่ามีหมายเลข Phase ต่างกัน ให้ใช้ Master V4 เป็นหลัก
