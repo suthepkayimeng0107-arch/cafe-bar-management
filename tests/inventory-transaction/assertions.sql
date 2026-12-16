@@ -30,4 +30,4 @@ BEGIN
     IF SQLERRM <> 'invalid quantity' THEN RAISE; END IF;
   END;
 END $$;
-INSERT INTO inventory_experiment.stock VALUES ('race', 'milk', 1);
+INSERT INTO inventory_experiment.stock VALUES ('race', 'milk', 1), ('retry', 'milk', 1);

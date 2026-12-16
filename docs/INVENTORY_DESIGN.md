@@ -39,6 +39,6 @@
 
 ## การทดลอง PostgreSQL แบบแยก
 
-`tests/inventory-transaction/run.sh` เริ่ม PostgreSQL ชั่วคราวผ่าน Docker โดยไม่มี network หรือ persistent volume ใช้ข้อมูลสังเคราะห์และลบ container เมื่อจบ สคริปต์ทดสอบการใช้ key ซ้ำ การปฏิเสธ payload เปลี่ยน การ rollback เมื่อวัตถุดิบรายการหนึ่งไม่พอ และคำขอสองรายการพร้อมกันที่รวมแล้วเกินยอด ภาพ Docker ระบุ digest เพื่อให้ทำซ้ำได้
+`tests/inventory-transaction/run.sh` เริ่ม PostgreSQL ชั่วคราวผ่าน Docker โดยไม่มี network หรือ persistent volume ใช้ข้อมูลสังเคราะห์และลบ container เมื่อจบ สคริปต์ทดสอบการใช้ key ซ้ำ การปฏิเสธ payload เปลี่ยน การ rollback เมื่อวัตถุดิบรายการหนึ่งไม่พอ คำขอสองรายการพร้อมกันที่รวมแล้วเกินยอด และการส่งคำขอเดิมซ้ำพร้อมกัน ภาพ Docker ระบุ digest เพื่อให้ทำซ้ำได้
 
 SQL ใน `tests/inventory-transaction/prototype.sql` เป็น **การทดลองเท่านั้น ไม่ใช่ migration หรือ API** รับจำนวนที่คำนวณมาแล้ว ไม่ได้ตรวจตัวตน สิทธิ์ RLS สูตร หน่วย ล็อต หมดอายุ หรือสร้างบิลจริง; key เดิมต้องส่ง payload เดิมทุกประการ ผลทดสอบ PostgreSQL ไม่ยืนยันความถูกต้องของ Supabase หรือความปลอดภัยในการใช้งานจริง การใช้งานจริงต้องออกแบบและทดสอบ schema, สิทธิ์, RLS และ transaction รวมบิลกับสต็อกบน Supabase development

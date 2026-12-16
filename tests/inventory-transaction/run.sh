@@ -33,4 +33,17 @@ wait "$first_pid" || { cat "$tmpdir/first" >&2; exit 1; }
 if ! grep -q 'insufficient or unknown stock' "$tmpdir/second"; then cat "$tmpdir/second" >&2; exit 1; fi
 result=$("${docker_cmd[@]}" exec "$container" psql -X -U postgres -d postgres -Atc "SELECT amount::text || ':' || (SELECT count(*) FROM inventory_experiment.movements WHERE branch='race') FROM inventory_experiment.stock WHERE branch='race' AND ingredient='milk'")
 [[ "$result" == '0.3:1' ]] || { echo "Unexpected race result: $result" >&2; exit 1; }
+# Simultaneous retries with the same key must apply only once.
+printf "BEGIN; SELECT inventory_experiment.consume('retry','same', '{\"milk\":\"0.7\"}'::jsonb); SELECT pg_sleep(2); COMMIT;\n" | "${docker_cmd[@]}" exec -i "$container" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >"$tmpdir/retry-first" 2>&1 &
+retry_pid=$!
+for attempt in {1..40}; do
+  if "${docker_cmd[@]}" exec "$container" psql -X -U postgres -d postgres -Atc "SELECT EXISTS (SELECT FROM pg_stat_activity WHERE pid <> pg_backend_pid() AND query LIKE '%pg_sleep(2)%' AND state = 'active')" | grep -qx t; then break; fi
+  if [[ $attempt == 40 ]]; then echo 'Retry transaction did not acquire lock' >&2; exit 1; fi
+  sleep 0.1
+done
+retry_result=$(printf "SELECT inventory_experiment.consume('retry','same', '{\"milk\":\"0.7\"}'::jsonb);\n" | "${docker_cmd[@]}" exec -i "$container" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres -At)
+wait "$retry_pid" || { cat "$tmpdir/retry-first" >&2; exit 1; }
+[[ "$retry_result" == 'already applied' ]] || { echo "Unexpected retry response: $retry_result" >&2; exit 1; }
+result=$("${docker_cmd[@]}" exec "$container" psql -X -U postgres -d postgres -Atc "SELECT amount::text || ':' || (SELECT count(*) FROM inventory_experiment.movements WHERE branch='retry') FROM inventory_experiment.stock WHERE branch='retry' AND ingredient='milk'")
+[[ "$result" == '0.3:1' ]] || { echo "Unexpected retry result: $result" >&2; exit 1; }
 echo 'PostgreSQL prototype checks passed (rollback, retry, branch isolation, concurrency).'
