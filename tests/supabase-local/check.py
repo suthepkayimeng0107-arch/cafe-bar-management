@@ -1,6 +1,6 @@
 """Synthetic Supabase Auth/RLS smoke test. Runs only against isolated local CI stack."""
 import json
-import os
+from concurrent.futures import ThreadPoolExecutor
 import re
 import secrets
 import subprocess
@@ -77,3 +77,73 @@ code, _ = request('/rest/v1/cafe_rls_smoke', 'POST', {'owner_id': users[0][0], '
 if code not in (401, 403):
     raise SystemExit(f'Unauthorized insert was not denied: HTTP {code}')
 print('Local Supabase synthetic signup, sign-in, RLS isolation and write denial passed')
+
+# Test-only POS schema: intentionally separate from production migrations.
+pos_schema = open('tests/supabase-local/pos-prototype.sql', encoding='utf-8').read()
+branch_a, branch_b = str(uuid.uuid4()), str(uuid.uuid4())
+fixtures = f"""
+INSERT INTO public.cafe_test_members VALUES ('{branch_a}', '{users[0][0]}', true), ('{branch_b}', '{users[1][0]}', false);
+INSERT INTO public.cafe_test_items VALUES ('{branch_a}', 'coffee', 'กาแฟตัวอย่าง', 7500, 3), ('{branch_a}', 'tea', 'ชาตัวอย่าง', 6000, 2), ('{branch_b}', 'coffee', 'สาขาทดลอง', 8000, 9);
+NOTIFY pgrst, 'reload schema';
+"""
+result = subprocess.run(['docker', 'exec', '-i', container, 'psql', '-X', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'postgres'], input=pos_schema + fixtures, text=True, capture_output=True)
+if result.returncode:
+    raise SystemExit('Failed to create isolated POS prototype schema')
+for _ in range(30):
+    code, data = request('/rest/v1/cafe_test_items?select=id,stock', token=users[0][1])
+    if code == 200:
+        break
+    time.sleep(0.5)
+else:
+    raise SystemExit(f'POS prototype schema unavailable: HTTP {code}')
+if code != 200 or {x['id'] for x in data} != {'coffee', 'tea'}:
+    raise SystemExit('Branch A item visibility is incorrect')
+code, data = request('/rest/v1/cafe_test_items?select=id,stock', token=users[1][1])
+if code != 200 or data != [{'id': 'coffee', 'stock': 9}]:
+    raise SystemExit('Branch B item visibility is incorrect')
+request_id = str(uuid.uuid4())
+payload = {'p_branch': branch_a, 'p_request': request_id, 'p_payment': 'cash', 'p_items': {'coffee': 1}}
+code, result = request('/rest/v1/rpc/cafe_test_checkout', 'POST', payload, users[0][1])
+if code != 200 or result.get('totalSatang') != 7500 or result.get('replayed') is not False:
+    raise SystemExit(f'POS prototype checkout failed: HTTP {code}')
+code, result = request('/rest/v1/rpc/cafe_test_checkout', 'POST', payload, users[0][1])
+if code != 200 or result.get('replayed') is not True:
+    raise SystemExit('POS prototype retry failed')
+conflict = dict(payload, p_items={'coffee': 2})
+code, _ = request('/rest/v1/rpc/cafe_test_checkout', 'POST', conflict, users[0][1])
+if code < 400:
+    raise SystemExit('POS prototype accepted a conflicting idempotency request')
+code, _ = request('/rest/v1/rpc/cafe_test_checkout', 'POST', dict(payload, p_request=str(uuid.uuid4())), users[1][1])
+if code not in (401, 403):
+    raise SystemExit(f'Cross-branch checkout not denied: HTTP {code}')
+code, _ = request('/rest/v1/rpc/cafe_test_checkout', 'POST', dict(payload, p_branch=branch_b, p_request=str(uuid.uuid4())), users[1][1])
+if code not in (401, 403):
+    raise SystemExit(f'Non-seller checkout not denied: HTTP {code}')
+code, _ = request('/rest/v1/rpc/cafe_test_checkout', 'POST', payload)
+if code not in (401, 403):
+    raise SystemExit(f'Anonymous checkout not denied: HTTP {code}')
+code, _ = request('/rest/v1/cafe_test_items', 'POST', {'branch_id': branch_a, 'id': 'fake', 'name': 'fake', 'price_satang': 1, 'stock': 100}, users[0][1])
+if code not in (401, 403):
+    raise SystemExit(f'Direct item write not denied: HTTP {code}')
+# Tea is sufficient but coffee is not: no partial sale or tea deduction may remain.
+failed_id = str(uuid.uuid4())
+code, _ = request('/rest/v1/rpc/cafe_test_checkout', 'POST', {'p_branch': branch_a, 'p_request': failed_id, 'p_payment': 'cash', 'p_items': {'coffee': 3, 'tea': 1}}, users[0][1])
+if code < 400:
+    raise SystemExit('Insufficient stock checkout unexpectedly succeeded')
+code, items = request('/rest/v1/cafe_test_items?select=id,stock', token=users[0][1])
+if code != 200 or {i['id']: i['stock'] for i in items} != {'coffee': 2, 'tea': 2}:
+    raise SystemExit('Failed checkout changed stock')
+code, sales = request('/rest/v1/cafe_test_sales?select=id', token=users[1][1])
+if code != 200 or sales != []:
+    raise SystemExit('Cross-branch sale history exposed')
+# Different checkouts compete for the last two units: at most one can commit.
+def competing_sale(_):
+    return request('/rest/v1/rpc/cafe_test_checkout', 'POST', {'p_branch': branch_a, 'p_request': str(uuid.uuid4()), 'p_payment': 'cash', 'p_items': {'coffee': 2}}, users[0][1])[0]
+with ThreadPoolExecutor(max_workers=2) as executor:
+    results = list(executor.map(competing_sale, range(2)))
+if sum(code == 200 for code in results) != 1 or any(code != 200 and code < 400 for code in results):
+    raise SystemExit('Concurrent checkout did not reject overselling')
+code, items = request('/rest/v1/cafe_test_items?select=id,stock', token=users[0][1])
+if code != 200 or {i['id']: i['stock'] for i in items} != {'coffee': 0, 'tea': 2}:
+    raise SystemExit('Concurrent checkout resulted in incorrect stock')
+print('Supabase POS prototype: branch isolation, permission denial, atomic checkout, retry and concurrency passed')

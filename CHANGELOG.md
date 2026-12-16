@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- เพิ่มต้นแบบ POS/RLS เฉพาะ CI สำหรับตรวจแยกสาขา คำขอซ้ำ สต็อกไม่พอ และการขายพร้อมกันบน Supabase local
+
 - เพิ่ม smoke test Supabase local สำหรับ Auth และ RLS ด้วยข้อมูลสังเคราะห์ใน CI
 
 - เพิ่ม Playwright ตรวจ POS ทดลองกับ PostgreSQL ใน CI รวมการกู้บิลเมื่อคำตอบหายและรีเฟรช
