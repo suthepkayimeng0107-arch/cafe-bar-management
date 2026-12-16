@@ -1,0 +1,4 @@
+@import "tailwindcss";
+
+:root { font-family: system-ui, sans-serif; font-synthesis: none; text-rendering: optimizeLegibility; }
+body { margin: 0; }

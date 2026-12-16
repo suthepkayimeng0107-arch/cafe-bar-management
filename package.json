@@ -1,0 +1,43 @@
+{
+  "name": "cafe-bar-management",
+  "version": "0.0.1",
+  "description": "โครงการวางแผน Web App และ PWA สำหรับบริหารคาเฟ่และบาร์ เริ่มหนึ่งสาขา รองรับหลายสาขาในอนาคต ใช้ภาษาไทยเป็นหลัก เงินบาท และเวลา Asia/Bangkok",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/suthepkayimeng0107-arch/cafe-bar-management.git"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/suthepkayimeng0107-arch/cafe-bar-management/issues"
+  },
+  "homepage": "https://github.com/suthepkayimeng0107-arch/cafe-bar-management#readme",
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^31.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  },
+  "private": true
+}
