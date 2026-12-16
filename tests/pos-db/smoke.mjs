@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import pg from 'pg'
 const url = 'http://127.0.0.1:55434/api/demo'
 const menu = async () => (await fetch(`${url}/menu`)).json()
 const post = async body => { const response = await fetch(`${url}/sales`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); return { status: response.status, body: await response.json() } }
@@ -24,5 +25,10 @@ const history = (await (await fetch(`${url}/sales`)).json()).sales
 assert.equal(history.length, 3)
 assert.equal(history.filter(sale => sale.id === retry.id).length, 1)
 assert.equal(history.find(sale => sale.id === payload.id).totalSatang, 7500)
+assert.deepEqual(history.find(sale => sale.id === payload.id).items, [{ id: 'coffee', name: 'กาแฟตัวอย่าง', quantity: 1, unitPriceSatang: 7500 }])
+const pool = new pg.Pool({ host: '127.0.0.1', port: 55432, user: 'postgres', database: 'cafe_pos_demo' })
+try { await pool.query("UPDATE cafe_demo.demo_items SET name='เปลี่ยนชื่อทดลอง', price_satang=9999 WHERE id='coffee'") } finally { await pool.end() }
+const updatedHistory = (await (await fetch(`${url}/sales`)).json()).sales
+assert.deepEqual(updatedHistory.find(sale => sale.id === payload.id).items, [{ id: 'coffee', name: 'กาแฟตัวอย่าง', quantity: 1, unitPriceSatang: 7500 }])
 assert.ok(history.every(sale => Number.isFinite(Date.parse(sale.createdAt))))
 console.log('POS database API: idempotency, conflict, overselling, rollback and validation passed')

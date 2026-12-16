@@ -28,11 +28,11 @@ async function checkout(body) {
     }
     let total = 0
     for (const item of items) {
-      const updated = await client.query('UPDATE cafe_demo.demo_items SET stock=stock-$1 WHERE id=$2 AND stock >= $1 RETURNING price_satang', [item.quantity, item.id])
+      const updated = await client.query('UPDATE cafe_demo.demo_items SET stock=stock-$1 WHERE id=$2 AND stock >= $1 RETURNING price_satang, name', [item.quantity, item.id])
       if (!updated.rowCount) throw Object.assign(new Error('สินค้าตัวอย่างไม่เพียงพอหรือไม่พบสินค้า'), { status: 409 })
       const price = updated.rows[0].price_satang
       total += price * item.quantity
-      await client.query('INSERT INTO cafe_demo.demo_sale_lines VALUES ($1,$2,$3,$4)', [body.id, item.id, item.quantity, price])
+      await client.query('INSERT INTO cafe_demo.demo_sale_lines (sale_id,item_id,quantity,price_satang,item_name) VALUES ($1,$2,$3,$4,$5)', [body.id, item.id, item.quantity, price, updated.rows[0].name])
     }
     await client.query('UPDATE cafe_demo.demo_sales SET total_satang=$1 WHERE id=$2', [total, body.id])
     await client.query('COMMIT')
@@ -47,7 +47,7 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { items: result.rows })
     }
     if (req.method === 'GET' && req.url === '/api/demo/sales') {
-      const result = await pool.query('SELECT id, total_satang AS "totalSatang", payment, created_at AS "createdAt" FROM cafe_demo.demo_sales ORDER BY created_at DESC, id DESC LIMIT 20')
+      const result = await pool.query(`SELECT sales.id, sales.total_satang AS "totalSatang", sales.payment, sales.created_at AS "createdAt", COALESCE((SELECT json_agg(json_build_object('id', lines.item_id, 'name', lines.item_name, 'quantity', lines.quantity, 'unitPriceSatang', lines.price_satang) ORDER BY lines.item_id) FROM cafe_demo.demo_sale_lines AS lines WHERE lines.sale_id = sales.id), '[]'::json) AS items FROM cafe_demo.demo_sales AS sales ORDER BY sales.created_at DESC, sales.id DESC LIMIT 20`)
       return send(res, 200, { sales: result.rows })
     }
     if (req.method === 'POST' && req.url === '/api/demo/sales') {

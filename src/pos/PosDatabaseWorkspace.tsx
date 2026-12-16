@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { formatSatang } from './simulation'
 import PosDatabaseDemo from './PosDatabaseDemo'
 
-type Sale = { id: string; totalSatang: number; payment: 'cash' | 'transfer'; createdAt: string }
+type Sale = { id: string; totalSatang: number; payment: 'cash' | 'transfer'; createdAt: string; items: { id: string; name: string; quantity: number; unitPriceSatang: number }[] }
 
 export default function PosDatabaseWorkspace() {
   const [revision, setRevision] = useState(0)
@@ -26,7 +26,7 @@ export default function PosDatabaseWorkspace() {
       {failed ? <p role="alert" className="pos-error">โหลดประวัติบิลทดลองไม่ได้</p>
         : sales === null ? <p className="pos-muted">กำลังโหลดประวัติ…</p>
         : sales.length === 0 ? <p className="pos-muted">ยังไม่มีบิลทดลอง</p>
-        : <ul className="pos-list">{sales.map(sale => <li key={sale.id}><span>บิล {sale.id}<br /><span className="pos-muted">{sale.payment === 'cash' ? 'เงินสดจำลอง' : 'เงินโอนจำลอง'}</span></span><strong>{formatSatang(String(sale.totalSatang))} บาท</strong></li>)}</ul>}
+        : <ul className="pos-list">{sales.map(sale => <li key={sale.id}><span>บิล {sale.id}<br /><span className="pos-muted">{sale.payment === 'cash' ? 'เงินสดจำลอง' : 'เงินโอนจำลอง'}</span></span><div><strong>{formatSatang(String(sale.totalSatang))} บาท</strong><details><summary>รายละเอียดบิล</summary><ul>{sale.items.map(item => <li key={item.id}>{item.name} × {item.quantity} · {formatSatang(String(item.unitPriceSatang))} บาท/ชิ้น</li>)}</ul></details></div></li>)}</ul>}
     </section>
   </>
 }
