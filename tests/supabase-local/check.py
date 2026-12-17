@@ -177,7 +177,13 @@ try:
     if result.returncode:
         # Browser output may contain synthetic credentials; do not print it.
         raise SystemExit('Supabase POS browser integration failed')
-    print('Supabase POS browser sign-in, checkout and refresh passed')
+    code, browser_sales = request('/rest/v1/cafe_test_sales?select=id,total_satang', token=users[2][1])
+    if code != 200 or len(browser_sales) != 1 or browser_sales[0]['total_satang'] != 7500:
+        raise SystemExit('Browser retry created duplicate or missing sale')
+    code, browser_items = request('/rest/v1/cafe_test_items?select=id,stock', token=users[2][1])
+    if code != 200 or browser_items != [{'id': 'coffee', 'stock': 1}]:
+        raise SystemExit('Browser retry resulted in incorrect stock')
+    print('Supabase POS browser lost-response, refresh and retry passed: one sale')
 finally:
     credential_file.close()
     os.unlink(credential_file.name)
