@@ -150,6 +150,35 @@ if sum(code == 200 for code in results) != 1 or any(code != 200 and code < 400 f
 code, items = request('/rest/v1/cafe_test_items?select=id,stock', token=users[0][1])
 if code != 200 or {i['id']: i['stock'] for i in items} != {'coffee': 0, 'tea': 2}:
     raise SystemExit('Concurrent checkout resulted in incorrect stock')
+# Grant user B test-only sell access to branch A, then try reusing A's request id.
+permission_sql = f"""
+INSERT INTO public.cafe_test_members (branch_id,user_id,can_sell) VALUES ('{branch_a}', '{users[1][0]}', true);
+"""
+result = subprocess.run(['docker', 'exec', '-i', container, 'psql', '-X', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'postgres'], input=permission_sql, text=True, capture_output=True)
+if result.returncode:
+    raise SystemExit('Failed to set test-only membership')
+code, _ = request('/rest/v1/rpc/cafe_test_checkout', 'POST', payload, users[1][1])
+if code < 400:
+    raise SystemExit('Different actor reused another user request')
+# Revoke only sale permission; even the prior idempotency key must not bypass it.
+permission_sql = f"UPDATE public.cafe_test_members SET can_sell=false WHERE branch_id='{branch_a}' AND user_id='{users[0][0]}';"
+result = subprocess.run(['docker', 'exec', '-i', container, 'psql', '-X', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'postgres'], input=permission_sql, text=True, capture_output=True)
+if result.returncode:
+    raise SystemExit('Failed to revoke test-only sale permission')
+code, _ = request('/rest/v1/rpc/cafe_test_checkout', 'POST', payload, users[0][1])
+if code not in (401, 403):
+    raise SystemExit(f'Revoked user replay was not denied: HTTP {code}')
+# Remove membership entirely; existing unexpired token must not retain branch access.
+permission_sql = f"DELETE FROM public.cafe_test_members WHERE branch_id='{branch_a}' AND user_id='{users[0][0]}';"
+result = subprocess.run(['docker', 'exec', '-i', container, 'psql', '-X', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'postgres'], input=permission_sql, text=True, capture_output=True)
+if result.returncode:
+    raise SystemExit('Failed to remove test-only membership')
+code, rows = request('/rest/v1/cafe_test_items?select=id,stock', token=users[0][1])
+if code != 200 or rows != []:
+    raise SystemExit('Removed membership retained branch read access')
+code, _ = request('/rest/v1/rpc/cafe_test_checkout', 'POST', dict(payload, p_request=str(uuid.uuid4())), users[0][1])
+if code not in (401, 403):
+    raise SystemExit(f'Removed membership checkout not denied: HTTP {code}')
 print('Supabase POS prototype: branch isolation, permission denial, atomic checkout, retry and concurrency passed')
 
 # Start Vite only for this isolated test. Credentials remain in a private temporary file.
