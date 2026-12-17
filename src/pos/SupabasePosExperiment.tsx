@@ -64,10 +64,14 @@ export default function SupabasePosExperiment({ client }: { client: SupabaseClie
       if (error || !data || typeof data.totalSatang !== 'number') { setMessage('บันทึกไม่สำเร็จ ลองใหม่ด้วยรหัสเดิม'); return }
       if (!clearSupabasePending()) { setStorageBlocked(true); setMessage('บันทึกบิลแล้ว แต่ล้างรหัสทดลองไม่ได้ กรุณาตรวจสอบก่อนเริ่มใหม่'); return }
       setResult(data.totalSatang); setPending(null); setCart({})
-      const products = await client.from('cafe_test_items').select('id,name,price_satang,stock').eq('branch_id', branch).order('id')
-      if (authEpoch.current !== requestEpoch) return
-      if (products.error) setMessage('บันทึกแล้ว แต่โหลดสต็อกล่าสุดไม่ได้')
-      else setItems(products.data as Item[])
+      try {
+        const products = await client.from('cafe_test_items').select('id,name,price_satang,stock').eq('branch_id', branch).order('id')
+        if (authEpoch.current !== requestEpoch) return
+        if (products.error) throw new Error('stock refresh failed')
+        setItems(products.data as Item[])
+      } catch {
+        if (authEpoch.current === requestEpoch) { setStorageBlocked(true); setMessage('บันทึกแล้ว แต่โหลดสต็อกล่าสุดไม่ได้ กรุณารีเฟรชก่อนเริ่มบิลใหม่') }
+      }
     } catch { if (authEpoch.current === requestEpoch) setMessage('ติดต่อระบบทดลองไม่ได้ ลองใหม่ด้วยรหัสเดิม') }
     finally { if (authEpoch.current === requestEpoch) setBusy(false) }
   }
@@ -77,7 +81,7 @@ export default function SupabasePosExperiment({ client }: { client: SupabaseClie
     <p className="pos-notice">สำหรับ CI และข้อมูลสังเคราะห์เท่านั้น ไม่มีการชำระเงินจริง ห้ามใช้กับข้อมูลร้านหรือ production; ปิดแท็บหรือล้างข้อมูลอาจทำให้กู้บิลที่ค้างไม่ได้</p>
     {!session ? <p className="pos-muted">เข้าสู่ระบบด้วยบัญชีทดลองเพื่อเริ่ม</p> : <>
       <ul className="pos-list">{items.map(item => <li key={item.id}><span>{item.name} · {formatSatang(String(item.price_satang))} บาท · เหลือ {item.stock} · เลือก {cart[item.id] ?? 0}</span><button type="button" disabled={busy || storageBlocked || pending !== null || result !== null || (cart[item.id] ?? 0) >= item.stock} onClick={() => setCart({ ...cart, [item.id]: (cart[item.id] ?? 0) + 1 })}>เพิ่ม {item.name} ใน Supabase ทดลอง</button></li>)}</ul>
-      {result === null ? <button className="pos-checkout" type="button" disabled={!branch || busy || storageBlocked} onClick={() => void checkout()}>{pending ? 'ลองบิล Supabase เดิมอีกครั้ง' : 'บันทึกบิล Supabase ทดลอง'}</button> : <p role="status" className="pos-success">บันทึกบิล Supabase ทดลองแล้ว {formatSatang(String(result))} บาท</p>}
+      {result === null ? <button className="pos-checkout" type="button" disabled={!branch || busy || storageBlocked} onClick={() => void checkout()}>{pending ? 'ลองบิล Supabase เดิมอีกครั้ง' : 'บันทึกบิล Supabase ทดลอง'}</button> : <div role="status" className="pos-success">บันทึกบิล Supabase ทดลองแล้ว {formatSatang(String(result))} บาท <button type="button" disabled={busy || storageBlocked} onClick={() => { setResult(null); setMessage('') }}>เริ่มบิล Supabase ทดลองใหม่</button></div>}
       {message && <p role="alert" className="pos-error">{message}</p>}
     </>}
   </section>
