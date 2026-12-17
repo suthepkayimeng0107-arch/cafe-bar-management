@@ -1,5 +1,8 @@
 import { useState } from 'react'
 import AuthPanel from './auth/AuthPanel'
+import PosSimulation from './pos/PosSimulation'
+import PosDatabaseWorkspace from './pos/PosDatabaseWorkspace'
+import SupabasePosExperiment from './pos/SupabasePosExperiment'
 import { supabase } from './auth/client'
 
 const indicators = [
@@ -29,8 +32,11 @@ export default function App() {
           </section>
           <div className="detail-grid"><section className="panel" aria-labelledby="sales-title"><div className="section-heading"><div><p className="eyebrow">SALES OVERVIEW</p><h2 id="sales-title">ภาพรวมยอดขาย</h2></div><span className="muted">คาเฟ่ &amp; บาร์</span></div><div className="empty-chart"><div className="chart-lines" aria-hidden="true"><i/><i/><i/><i/></div><div className="empty-message"><span className="empty-icon" aria-hidden="true">⌁</span><strong>ยังไม่มีข้อมูลยอดขาย</strong><p>ข้อมูลจะแสดงที่นี่เมื่อเริ่มใช้งานระบบ</p></div></div></section>
           <section className="panel" aria-labelledby="activity-title"><div className="section-heading"><div><p className="eyebrow">KEEP TRACK</p><h2 id="activity-title">สิ่งที่ต้องติดตาม</h2></div></div><div className="empty-activity"><span className="empty-icon" aria-hidden="true">✓</span><strong>ยังไม่สามารถแสดงการแจ้งเตือน</strong><p>การแจ้งเตือนจะแสดงเมื่อเชื่อมต่อข้อมูลร้าน</p></div></section></div>
+          <PosSimulation />
+          {import.meta.env.DEV && <PosDatabaseWorkspace />}
           <p className="footer-note">กำลังจัดเตรียมระบบ ยังไม่พร้อมบันทึกข้อมูลหรือใช้งานจริง</p>
           <AuthPanel client={supabase} />
+          {import.meta.env.DEV && import.meta.env.VITE_SUPABASE_POS_EXPERIMENT === 'true' && /^http:\/\/(127\.0\.0\.1|localhost):54321\/?$/.test(import.meta.env.VITE_SUPABASE_URL ?? '') && supabase && <SupabasePosExperiment client={supabase} />}
         </main>
       </div>
     </div>
