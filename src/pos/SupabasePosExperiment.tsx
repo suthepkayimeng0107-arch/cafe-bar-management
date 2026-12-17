@@ -80,7 +80,18 @@ export default function SupabasePosExperiment({ client }: { client: SupabaseClie
     <h2 id="supabase-pos-title">ทดลอง POS กับ Supabase local</h2>
     <p className="pos-notice">สำหรับ CI และข้อมูลสังเคราะห์เท่านั้น ไม่มีการชำระเงินจริง ห้ามใช้กับข้อมูลร้านหรือ production; ปิดแท็บหรือล้างข้อมูลอาจทำให้กู้บิลที่ค้างไม่ได้</p>
     {!session ? <p className="pos-muted">เข้าสู่ระบบด้วยบัญชีทดลองเพื่อเริ่ม</p> : <>
-      <ul className="pos-list">{items.map(item => <li key={item.id}><span>{item.name} · {formatSatang(String(item.price_satang))} บาท · เหลือ {item.stock} · เลือก {cart[item.id] ?? 0}</span><button type="button" disabled={busy || storageBlocked || pending !== null || result !== null || (cart[item.id] ?? 0) >= item.stock} onClick={() => setCart({ ...cart, [item.id]: (cart[item.id] ?? 0) + 1 })}>เพิ่ม {item.name} ใน Supabase ทดลอง</button></li>)}</ul>
+      <ul className="pos-list">{items.map(item => <li key={item.id}>
+        <span>{item.name} · {formatSatang(String(item.price_satang))} บาท · เหลือ {item.stock} · เลือก {cart[item.id] ?? 0}</span>
+        <span className="pos-controls">
+          <button type="button" disabled={busy || storageBlocked || pending !== null || result !== null || !(cart[item.id] > 0)} onClick={() => setCart(current => {
+            const next = { ...current }
+            if (next[item.id] <= 1) delete next[item.id]
+            else next[item.id]--
+            return next
+          })}>ลด {item.name} ใน Supabase ทดลอง</button>
+          <button type="button" disabled={busy || storageBlocked || pending !== null || result !== null || (cart[item.id] ?? 0) >= Math.min(item.stock, 100) || (!(item.id in cart) && Object.keys(cart).length >= 20)} onClick={() => setCart(current => ({ ...current, [item.id]: (current[item.id] ?? 0) + 1 }))}>เพิ่ม {item.name} ใน Supabase ทดลอง</button>
+        </span>
+      </li>)}</ul>
       {result === null ? <button className="pos-checkout" type="button" disabled={!branch || busy || storageBlocked} onClick={() => void checkout()}>{pending ? 'ลองบิล Supabase เดิมอีกครั้ง' : 'บันทึกบิล Supabase ทดลอง'}</button> : <div role="status" className="pos-success">บันทึกบิล Supabase ทดลองแล้ว {formatSatang(String(result))} บาท <button type="button" disabled={busy || storageBlocked} onClick={() => { setResult(null); setMessage('') }}>เริ่มบิล Supabase ทดลองใหม่</button></div>}
       {message && <p role="alert" className="pos-error">{message}</p>}
     </>}
