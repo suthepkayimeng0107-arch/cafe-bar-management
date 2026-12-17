@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- เพิ่มหน้าทดลอง POS ที่เชื่อม Supabase local เฉพาะ CI พร้อม browser integration ด้วยข้อมูลสังเคราะห์
+
 - เพิ่มต้นแบบ POS/RLS เฉพาะ CI สำหรับตรวจแยกสาขา คำขอซ้ำ สต็อกไม่พอ และการขายพร้อมกันบน Supabase local
 
 - เพิ่ม smoke test Supabase local สำหรับ Auth และ RLS ด้วยข้อมูลสังเคราะห์ใน CI

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import AuthPanel from './auth/AuthPanel'
 import PosSimulation from './pos/PosSimulation'
 import PosDatabaseWorkspace from './pos/PosDatabaseWorkspace'
+import SupabasePosExperiment from './pos/SupabasePosExperiment'
 import { supabase } from './auth/client'
 
 const indicators = [
@@ -35,6 +36,7 @@ export default function App() {
           {import.meta.env.DEV && <PosDatabaseWorkspace />}
           <p className="footer-note">กำลังจัดเตรียมระบบ ยังไม่พร้อมบันทึกข้อมูลหรือใช้งานจริง</p>
           <AuthPanel client={supabase} />
+          {import.meta.env.DEV && import.meta.env.VITE_SUPABASE_POS_EXPERIMENT === 'true' && /^http:\/\/(127\.0\.0\.1|localhost):54321\/?$/.test(import.meta.env.VITE_SUPABASE_URL ?? '') && supabase && <SupabasePosExperiment client={supabase} />}
         </main>
       </div>
     </div>

@@ -1,5 +1,7 @@
 """Synthetic Supabase Auth/RLS smoke test. Runs only against isolated local CI stack."""
 import json
+import os
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 import re
 import secrets
@@ -34,7 +36,8 @@ def request(path, method='GET', body=None, token=None):
         return error.code, {}
 
 users = []
-for prefix in ('a', 'b'):
+credentials = []
+for prefix in ('a', 'b', 'browser'):
     email = f'{prefix}-{uuid.uuid4().hex}@example.com'
     password = secrets.token_urlsafe(24)
     code, signup = request('/auth/v1/signup', 'POST', {'email': email, 'password': password})
@@ -45,6 +48,7 @@ for prefix in ('a', 'b'):
     if code != 200 or not session.get('access_token'):
         raise SystemExit(f'Synthetic sign-in failed: HTTP {code}')
     users.append((user_id, session['access_token']))
+    credentials.append({'email': email, 'password': password})
 
 # UUIDs validated above; no token, password or real data is included in SQL or output.
 sql = f"""
@@ -80,10 +84,10 @@ print('Local Supabase synthetic signup, sign-in, RLS isolation and write denial 
 
 # Test-only POS schema: intentionally separate from production migrations.
 pos_schema = open('tests/supabase-local/pos-prototype.sql', encoding='utf-8').read()
-branch_a, branch_b = str(uuid.uuid4()), str(uuid.uuid4())
+branch_a, branch_b, branch_browser = str(uuid.uuid4()), str(uuid.uuid4()), str(uuid.uuid4())
 fixtures = f"""
-INSERT INTO public.cafe_test_members VALUES ('{branch_a}', '{users[0][0]}', true), ('{branch_b}', '{users[1][0]}', false);
-INSERT INTO public.cafe_test_items VALUES ('{branch_a}', 'coffee', 'กาแฟตัวอย่าง', 7500, 3), ('{branch_a}', 'tea', 'ชาตัวอย่าง', 6000, 2), ('{branch_b}', 'coffee', 'สาขาทดลอง', 8000, 9);
+INSERT INTO public.cafe_test_members VALUES ('{branch_a}', '{users[0][0]}', true), ('{branch_b}', '{users[1][0]}', false), ('{branch_browser}', '{users[2][0]}', true);
+INSERT INTO public.cafe_test_items VALUES ('{branch_a}', 'coffee', 'กาแฟตัวอย่าง', 7500, 3), ('{branch_a}', 'tea', 'ชาตัวอย่าง', 6000, 2), ('{branch_b}', 'coffee', 'สาขาทดลอง', 8000, 9), ('{branch_browser}', 'coffee', 'กาแฟทดสอบ Supabase', 7500, 2);
 NOTIFY pgrst, 'reload schema';
 """
 result = subprocess.run(['docker', 'exec', '-i', container, 'psql', '-X', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'postgres'], input=pos_schema + fixtures, text=True, capture_output=True)
@@ -147,3 +151,40 @@ code, items = request('/rest/v1/cafe_test_items?select=id,stock', token=users[0]
 if code != 200 or {i['id']: i['stock'] for i in items} != {'coffee': 0, 'tea': 2}:
     raise SystemExit('Concurrent checkout resulted in incorrect stock')
 print('Supabase POS prototype: branch isolation, permission denial, atomic checkout, retry and concurrency passed')
+
+# Start Vite only for this isolated test. Credentials remain in a private temporary file.
+credential_file = tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', delete=False)
+vite = None
+try:
+    os.chmod(credential_file.name, 0o600)
+    json.dump(credentials[2], credential_file)
+    credential_file.close()
+    test_env = os.environ.copy()
+    test_env.update({'VITE_SUPABASE_URL': base, 'VITE_SUPABASE_PUBLISHABLE_KEY': key, 'VITE_SUPABASE_POS_EXPERIMENT': 'true', 'CAFE_TEST_CREDENTIALS': credential_file.name})
+    vite = subprocess.Popen(['./node_modules/.bin/vite', '--host', '127.0.0.1', '--port', '55434', '--strictPort', '--bypass-lock'], env=test_env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for _ in range(60):
+        if vite.poll() is not None:
+            raise SystemExit('Vite test server failed to start')
+        try:
+            with urllib.request.urlopen('http://127.0.0.1:55434/', timeout=2) as response:
+                if response.status == 200:
+                    break
+        except urllib.error.URLError:
+            time.sleep(0.25)
+    else:
+        raise SystemExit('Vite test server did not become ready')
+    result = subprocess.run(['node', 'tests/supabase-local/browser.mjs'], env=test_env, capture_output=True, text=True, timeout=90)
+    if result.returncode:
+        # Browser output may contain synthetic credentials; do not print it.
+        raise SystemExit('Supabase POS browser integration failed')
+    print('Supabase POS browser sign-in, checkout and refresh passed')
+finally:
+    credential_file.close()
+    os.unlink(credential_file.name)
+    if vite is not None:
+        vite.terminate()
+        try:
+            vite.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            vite.kill()
+            vite.wait()

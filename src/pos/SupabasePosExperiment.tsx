@@ -1,0 +1,69 @@
+import { useEffect, useState } from 'react'
+import type { Session, SupabaseClient } from '@supabase/supabase-js'
+import { formatSatang } from './simulation'
+
+type Item = { id: string; name: string; price_satang: number; stock: number }
+type Pending = { p_branch: string; p_request: string; p_payment: 'cash'; p_items: Record<string, number> }
+
+/** Local CI prototype only: uses test-only tables and does not implement store rules. */
+export default function SupabasePosExperiment({ client }: { client: SupabaseClient }) {
+  const [session, setSession] = useState<Session | null>(null)
+  const [branch, setBranch] = useState<string | null>(null)
+  const [items, setItems] = useState<Item[]>([])
+  const [cart, setCart] = useState<Record<string, number>>({})
+  const [pending, setPending] = useState<Pending | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const [result, setResult] = useState<number | null>(null)
+
+  useEffect(() => {
+    let active = true
+    const { data: { subscription } } = client.auth.onAuthStateChange((_event, next) => { if (active) setSession(next) })
+    return () => { active = false; subscription.unsubscribe() }
+  }, [client])
+
+  useEffect(() => {
+    let active = true
+    setBranch(null); setItems([]); setCart({}); setPending(null); setResult(null); setMessage('')
+    if (!session) return () => { active = false }
+    void (async () => {
+      const members = await client.from('cafe_test_members').select('branch_id').eq('can_sell', true).limit(1).maybeSingle()
+      if (!active) return
+      if (members.error || !members.data) { setMessage('บัญชีทดลองไม่มีสิทธิ์ขาย'); return }
+      const branchId = members.data.branch_id as string
+      const products = await client.from('cafe_test_items').select('id,name,price_satang,stock').eq('branch_id', branchId).order('id')
+      if (!active) return
+      if (products.error) { setMessage('โหลดสินค้าทดลองไม่ได้'); return }
+      setBranch(branchId); setItems(products.data as Item[])
+    })().catch(() => { if (active) setMessage('โหลดข้อมูลทดลองไม่ได้') })
+    return () => { active = false }
+  }, [client, session?.user.id])
+
+  async function checkout() {
+    if (!branch || busy || result !== null) return
+    const selected = Object.fromEntries(Object.entries(cart).filter(([, quantity]) => quantity > 0))
+    if (!pending && Object.keys(selected).length === 0) { setMessage('กรุณาเลือกสินค้าทดลอง'); return }
+    const request = pending ?? { p_branch: branch, p_request: crypto.randomUUID(), p_payment: 'cash' as const, p_items: selected }
+    setPending(request); setBusy(true); setMessage('')
+    try {
+      const { data, error } = await client.rpc('cafe_test_checkout', request)
+      // Retain the same request on any failure; never generate another key implicitly.
+      if (error || !data || typeof data.totalSatang !== 'number') { setMessage('บันทึกไม่สำเร็จ ลองใหม่ด้วยรหัสเดิม'); return }
+      setResult(data.totalSatang); setPending(null); setCart({})
+      const products = await client.from('cafe_test_items').select('id,name,price_satang,stock').eq('branch_id', branch).order('id')
+      if (products.error) setMessage('บันทึกแล้ว แต่โหลดสต็อกล่าสุดไม่ได้')
+      else setItems(products.data as Item[])
+    } catch { setMessage('ติดต่อระบบทดลองไม่ได้ ลองใหม่ด้วยรหัสเดิม') }
+    finally { setBusy(false) }
+  }
+
+  return <section className="panel pos-demo" aria-labelledby="supabase-pos-title">
+    <h2 id="supabase-pos-title">ทดลอง POS กับ Supabase local</h2>
+    <p className="pos-notice">สำหรับ CI และข้อมูลสังเคราะห์เท่านั้น ไม่มีการชำระเงินจริง ห้ามใช้กับข้อมูลร้านหรือ production; การลองซ้ำหลังรีเฟรชยังไม่รองรับ</p>
+    {!session ? <p className="pos-muted">เข้าสู่ระบบด้วยบัญชีทดลองเพื่อเริ่ม</p> : <>
+      <ul className="pos-list">{items.map(item => <li key={item.id}><span>{item.name} · {formatSatang(String(item.price_satang))} บาท · เหลือ {item.stock} · เลือก {cart[item.id] ?? 0}</span><button type="button" disabled={busy || pending !== null || result !== null || (cart[item.id] ?? 0) >= item.stock} onClick={() => setCart({ ...cart, [item.id]: (cart[item.id] ?? 0) + 1 })}>เพิ่ม {item.name} ใน Supabase ทดลอง</button></li>)}</ul>
+      {result === null ? <button className="pos-checkout" type="button" disabled={!branch || busy} onClick={() => void checkout()}>{pending ? 'ลองบิล Supabase เดิมอีกครั้ง' : 'บันทึกบิล Supabase ทดลอง'}</button> : <p role="status" className="pos-success">บันทึกบิล Supabase ทดลองแล้ว {formatSatang(String(result))} บาท</p>}
+      {message && <p role="alert" className="pos-error">{message}</p>}
+    </>}
+  </section>
+}
